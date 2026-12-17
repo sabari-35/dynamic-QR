@@ -885,9 +885,9 @@ app.post('/r/:slug/unlock', async (req, res) => {
   return handleRedirect(req, res, true);
 });
 
-// Serve built frontend if present
+// Serve built frontend if present (local/VPS; Vercel serves dist/ via CDN)
 const distDir = path.resolve(__dirname, '../dist');
-if (fs.existsSync(distDir)) {
+if (!process.env.VERCEL && fs.existsSync(distDir)) {
   app.use(express.static(distDir, { maxAge: '1h' }));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/r/')) return next();

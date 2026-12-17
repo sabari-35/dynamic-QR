@@ -1,0 +1,29 @@
+{
+  "name": "dynamic-qr-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server/index.js",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "dev:client": "vite",
+    "dev:full": "concurrently \"node server/index.js\" \"vite\""
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "compression": "^1.8.2",
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "jszip": "^3.10.1",
+    "lucide-react": "^0.469.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "vite": "^6.0.7"
+  }
+}

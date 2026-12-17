@@ -1,11 +1,6 @@
 {
-  "version": 2,
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api" },
-    { "source": "/r/(.*)", "destination": "/api" },
-    { "source": "/((?!api/|r/|assets/).*)", "destination": "/index.html" }
- 
+    { "source": "/r/(.*)", "destination": "/api/r/$1" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

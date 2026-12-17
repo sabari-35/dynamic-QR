@@ -865,9 +865,9 @@ async function handleRedirect(req, res, unlockedPin = false) {
   );
 }
 
-app.get('/r/:slug', (req, res) => handleRedirect(req, res, false));
+app.get(['/r/:slug', '/api/r/:slug'], (req, res) => handleRedirect(req, res, false));
 
-app.post('/r/:slug/unlock', async (req, res) => {
+app.post(['/r/:slug/unlock', '/api/r/:slug/unlock'], async (req, res) => {
   const qr = await getQrBySlugFast(req.params.slug);
   if (!qr) return handleRedirect(req, res, false);
   const pin = String(req.body?.pin || '').trim();

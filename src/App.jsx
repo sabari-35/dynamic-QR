@@ -37,7 +37,8 @@ const TABS = [
 
 export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('dqr_theme') || 'light');
-  const [health, setHealth] = useState({ checked: false, configured: false, schemaReady: false, dbError: '' });
+  const [health, setHealth] = useState({ checked: false, reachable: false, configured: false, schemaReady: false, permissionDenied: false, grantSql: '', dbError: '' });
+  const [bypassSchemaCheck, setBypassSchemaCheck] = useState(false);
   const [session, setSession] = useState(() => getStoredSession());
   const [activeTab, setActiveTab] = useState('overview');
   const [qrs, setQrs] = useState([]);
@@ -88,9 +89,9 @@ export default function App() {
   const checkHealth = useCallback(async () => {
     try {
       const h = await api.health();
-      setHealth({ checked: true, ...h });
+      setHealth({ checked: true, reachable: true, ...h });
     } catch {
-      setHealth({ checked: true, configured: false, schemaReady: false, dbError: 'Server unreachable' });
+      setHealth({ checked: true, reachable: false, configured: false, schemaReady: false, permissionDenied: false, grantSql: '', dbError: 'Server unreachable' });
     }
   }, []);
 
@@ -114,10 +115,10 @@ export default function App() {
   }, [checkHealth]);
 
   useEffect(() => {
-    if (session && health.configured && health.schemaReady) {
+    if (session && health.configured && (health.schemaReady || bypassSchemaCheck)) {
       refreshAll();
     }
-  }, [session, health.configured, health.schemaReady, refreshAll]);
+  }, [session, health.configured, health.schemaReady, bypassSchemaCheck, refreshAll]);
 
   // Superfast keyboard shortcuts + Cmd/Ctrl+K Command Palette
   useEffect(() => {
@@ -212,13 +213,14 @@ export default function App() {
     );
   }
 
-  if (!health.configured || !health.schemaReady) {
+  if ((!health.reachable || !health.configured || !health.schemaReady) && !bypassSchemaCheck) {
     return (
       <SupabaseSetupScreen
         theme={theme}
         onToggleTheme={handleToggleTheme}
         health={health}
         onReady={checkHealth}
+        onBypassToAuth={() => setBypassSchemaCheck(true)}
       />
     );
   }

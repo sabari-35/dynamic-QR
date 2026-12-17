@@ -129,3 +129,10 @@ begin
   values (p_qr_id, p_user_id, p_slug, p_os, p_country, p_browser, p_rule_matched, p_latency_ms);
 end;
 $$;
+
+-- Explicit role grants (prevents 42501 permission denied for service_role / authenticated)
+grant usage on schema public to anon, authenticated, service_role;
+grant all on table public.dynamic_qrs, public.qr_scan_events, public.workspace_settings, public.audit_logs to postgres, service_role;
+grant select, insert, update, delete on table public.dynamic_qrs, public.qr_scan_events, public.workspace_settings, public.audit_logs to authenticated;
+grant execute on function public.record_qr_scan(uuid, uuid, text, text, text, text, text, numeric, boolean, boolean, jsonb) to anon, authenticated, service_role;
+

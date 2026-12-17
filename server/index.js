@@ -205,24 +205,41 @@ function renderStatusPage({ title, subtitle, badge, accent = '#ff7417', pinFormA
 </html>`;
 }
 
+const GRANT_FIX_SQL = `grant usage on schema public to anon, authenticated, service_role;
+grant all on table public.dynamic_qrs, public.qr_scan_events, public.workspace_settings, public.audit_logs to postgres, service_role;
+grant select, insert, update, delete on table public.dynamic_qrs, public.qr_scan_events, public.workspace_settings, public.audit_logs to authenticated;
+grant execute on function public.record_qr_scan(uuid, uuid, text, text, text, text, text, numeric, boolean, boolean, jsonb) to anon, authenticated, service_role;`;
+
 // ==================== HEALTH & SETUP ====================
 app.get('/api/health', async (req, res) => {
   const configured = isSupabaseConfigured();
   let schemaReady = false;
+  let permissionDenied = false;
   let dbError = '';
 
   if (configured) {
     try {
       const svc = getServiceClient();
       const { error } = await svc.from('dynamic_qrs').select('id').limit(1);
-      if (!error) schemaReady = true;
-      else dbError = error.message;
+      if (!error) {
+        schemaReady = true;
+      } else {
+        dbError = error.message;
+        permissionDenied = error.code === '42501' || /permission denied/i.test(error.message);
+      }
     } catch (err) {
       dbError = err.message;
     }
   }
 
-  res.json({ configured, schemaReady, dbError });
+  res.json({
+    reachable: true,
+    configured,
+    schemaReady,
+    permissionDenied,
+    dbError,
+    grantSql: permissionDenied ? GRANT_FIX_SQL : ''
+  });
 });
 
 app.post('/api/setup/supabase', async (req, res) => {
@@ -878,6 +895,10 @@ if (fs.existsSync(distDir)) {
   });
 }
 
-app.listen(PORT, () => {
-  console.log(`DynamicQR engine listening on http://localhost:${PORT} (Supabase: ${isSupabaseConfigured() ? 'Configured' : 'Pending Setup'})`);
-});
+if (!process.env.VERCEL && !process.env.NETLIFY) {
+  app.listen(PORT, () => {
+    console.log(`DynamicQR engine listening on http://localhost:${PORT} (Supabase: ${isSupabaseConfigured() ? 'Configured' : 'Pending Setup'})`);
+  });
+}
+
+export default app;

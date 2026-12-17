@@ -30,6 +30,7 @@ create table if not exists public.dynamic_qrs (
   updated_at timestamptz not null default now()
 );
 
+
 create index if not exists idx_dynamic_qrs_slug on public.dynamic_qrs (lower(slug));
 create index if not exists idx_dynamic_qrs_user_updated on public.dynamic_qrs (user_id, updated_at desc);
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Database, CheckCircle2, ArrowRight, RefreshCw, Key, Copy, AlertTriangle } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle.jsx';
-import { api } from '../lib/api.js';
+import { api, isDirectMode } from '../lib/api.js';
 
 export function SupabaseSetupScreen({ theme, onToggleTheme, health, onReady, onBypassToAuth }) {
   const [url, setUrl] = useState('');
@@ -179,17 +179,18 @@ export function SupabaseSetupScreen({ theme, onToggleTheme, health, onReady, onB
               />
             </div>
 
-            <div>
-              <label className="neu-label">SUPABASE SERVICE ROLE KEY</label>
-              <input
-                className="neu-input font-mono"
-                type="password"
-                placeholder="eyJhbGciOi..."
-                value={serviceKey}
-                onChange={(e) => setServiceKey(e.target.value)}
-                required
-              />
-            </div>
+            {!isDirectMode() && (
+              <div>
+                <label className="neu-label">SUPABASE SERVICE ROLE KEY</label>
+                <input
+                  className="neu-input font-mono"
+                  type="password"
+                  placeholder="eyJhbGciOi..."
+                  value={serviceKey}
+                  onChange={(e) => setServiceKey(e.target.value)}
+                />
+              </div>
+            )}
 
             <button type="submit" className="neu-primary-btn" style={{ padding: '14px 18px', marginTop: 4 }} disabled={busy}>
               {busy ? 'Connecting...' : 'Connect Supabase & Save .env'}
